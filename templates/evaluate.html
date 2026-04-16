@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Оценить компанию · Сбер M&A{% endblock %}
+{% block content %}
+
+<div class="ph a0">
+  <div class="ph-eyebrow">Новая оценка</div>
+  <h1>Оценить <i>компанию</i></h1>
+  <p>Заполните форму — система рассчитает скор и <strong style="color:var(--au2)">сохранит компанию в базе</strong> навсегда (SQLite).</p>
+</div>
+
+{% if saved_id and result %}
+<div class="alert-ok a0">
+  ✓&nbsp; Компания <strong>«{{ result.name }}»</strong> сохранена в базе данных и добавлена в «Обзор компаний»
+  <a href="{{ url_for('index') }}" class="btn btn-green btn-sm" style="margin-left:auto">Перейти к обзору →</a>
+</div>
+
+<!-- RESULT -->
+<div class="hero-banner a1" style="margin-bottom:16px">
+  <div style="display:flex;align-items:center;gap:22px;flex-wrap:wrap;position:relative;z-index:1">
+    <div style="text-align:center">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:52px;font-weight:700;color:var(--au2);line-height:1">{{ result.overall }}</div>
+      <div style="font-size:9px;color:rgba(255,255,255,.3);letter-spacing:.8px">БАЛЛОВ / 100</div>
+    </div>
+    <div style="flex:1;min-width:180px">
+      <div class="stars" style="font-size:14px;margin-bottom:5px">
+        {% for i in range(5) %}{% if i<result.verdict.stars %}★{% else %}<span class="s-off">★</span>{% endif %}{% endfor %}
+      </div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;color:var(--w);margin-bottom:5px">{{ result.name }}</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.4);margin-bottom:8px">{{ result.industry }}</div>
+      <span class="vt {{ result.verdict.color }}">{{ result.verdict.label }}</span>
+      <span style="margin-left:9px;font-size:11px;color:rgba(255,255,255,.35)">→ {{ result.verdict.action }}</span>
+    </div>
+  </div>
+</div>
+
+<div class="g4 a2" style="margin-bottom:16px">
+  {% for key,lbl in [('financial','Финансы'),('market','Рынок'),('strategic','Стратегия'),('risk','Риски')] %}
+  {% set val=result.scores[key] %}
+  {% set col='excellent' if val>=80 else 'good' if val>=65 else 'moderate' if val>=50 else 'low' if val>=35 else 'poor' %}
+  <div class="card" style="text-align:center;padding:16px">
+    <div class="ring {{ col }}" style="margin:0 auto 8px"><span class="rv">{{ val }}</span><span class="rl">/100</span></div>
+    <div style="font-size:12px;font-weight:500;color:var(--t1)">{{ lbl }}</div>
+    <div class="bar" style="margin-top:6px"><div class="bf {{ col }}" style="width:{{ val }}%"></div></div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card a3" style="margin-bottom:24px;background:var(--k3)">
+  <div style="font-size:11px;color:var(--au);font-weight:500;margin-bottom:7px;letter-spacing:.5px">ФОРМУЛА РАСЧЁТА</div>
+  <div class="code-block" style="font-size:11.5px">
+    0.35·{{ result.scores.financial }} + 0.25·{{ result.scores.market }} + 0.25·{{ result.scores.strategic }} + 0.15·{{ result.scores.risk }} = <span style="color:var(--au2);font-weight:500">{{ result.overall }}</span>
+  </div>
+</div>
+
+<div class="divg"></div>
+<p style="font-size:13px;color:var(--t3);margin-bottom:18px;font-family:'Cormorant Garamond',serif;font-size:16px">Оценить ещё одну компанию</p>
+{% endif %}
+
+<!-- FORM -->
+<div class="card">
+  <div style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--w);margin-bottom:3px">Данные компании</div>
+  <div style="font-size:11.5px;color:var(--t3);margin-bottom:20px">Компания сохранится в базе данных и останется в разделе «Обзор» после перезапуска сервера.</div>
+
+  <form method="POST" action="{{ url_for('evaluate') }}">
+
+    <div class="fsec">🏢 Общая информация</div>
+    <div class="g2">
+      <div class="fg">
+        <label>Название *</label>
+        <input class="fc" type="text" name="company_name" required placeholder="ООО «Пример»" value="{{ form_data.get('company_name','') }}">
+      </div>
+      <div class="fg">
+        <label>Отрасль</label>
+        <input class="fc" type="text" name="industry" placeholder="Финансовые технологии" value="{{ form_data.get('industry','') }}">
+      </div>
+      <div class="fg">
+        <label>Выручка (млрд ₽)</label>
+        <input class="fc" type="number" step="0.1" name="revenue_bln" placeholder="10.5" value="{{ form_data.get('revenue_bln','') }}">
+      </div>
+      <div class="fg">
+        <label>Сотрудников</label>
+        <input class="fc" type="number" name="employees" placeholder="500" value="{{ form_data.get('employees','') }}">
+      </div>
+      <div class="fg">
+        <label>Год основания</label>
+        <input class="fc" type="number" name="founded" placeholder="2018" value="{{ form_data.get('founded','') }}">
+      </div>
+      <div class="fg">
+        <label>Описание</label>
+        <input class="fc" type="text" name="description" placeholder="Краткое описание" value="{{ form_data.get('description','') }}">
+      </div>
+    </div>
+
+    <div class="fsec">💹 Финансовый блок <small>вес 35%</small></div>
+    <div class="g2">
+      <div class="fg">
+        <label>Рост выручки YoY (%)</label>
+        <input class="fc" type="number" step="0.1" name="revenue_growth" placeholder="25" value="{{ form_data.get('revenue_growth','') }}">
+        <div class="fhint">≥30%→20 · ≥15%→15 · ≥5%→10 · ≥0%→5</div>
+      </div>
+      <div class="fg">
+        <label>EBITDA-маржа (%)</label>
+        <input class="fc" type="number" step="0.1" name="ebitda_margin" placeholder="20" value="{{ form_data.get('ebitda_margin','') }}">
+        <div class="fhint">≥30%→20 · ≥20%→15 · ≥10%→10 · ≥0%→5</div>
+      </div>
+      <div class="fg">
+        <label>Долг / EBITDA (x)</label>
+        <input class="fc" type="number" step="0.1" name="debt_ebitda" placeholder="2.0" value="{{ form_data.get('debt_ebitda','') }}">
+        <div class="fhint">≤1x→20 · ≤2x→15 · ≤3x→10 · ≤5x→5</div>
+      </div>
+      <div class="fg">
+        <label>ROE (%)</label>
+        <input class="fc" type="number" step="0.1" name="roe" placeholder="20" value="{{ form_data.get('roe','') }}">
+        <div class="fhint">≥25%→20 · ≥15%→15 · ≥8%→10 · ≥0%→5</div>
+      </div>
+    </div>
+    <label class="cl">
+      <input type="checkbox" name="fcf_positive" {% if form_data.get('fcf_positive')=='on' %}checked{% endif %}>
+      <span><b>Положительный свободный денежный поток (FCF)</b></span>
+      <span class="cl-pts">+20</span>
+    </label>
+
+    <div class="fsec">📊 Рыночный блок <small>вес 25%</small></div>
+    <div class="g2">
+      <div class="fg">
+        <label>Доля рынка (%)</label>
+        <input class="fc" type="number" step="0.1" name="market_share" placeholder="10" value="{{ form_data.get('market_share','') }}">
+        <div class="fhint">≥30%→25 · ≥15%→20 · ≥5%→12 · ≥1%→6</div>
+      </div>
+      <div class="fg">
+        <label>Рост рынка (%)</label>
+        <input class="fc" type="number" step="0.1" name="market_growth" placeholder="15" value="{{ form_data.get('market_growth','') }}">
+        <div class="fhint">≥20%→25 · ≥10%→18 · ≥5%→12 · ≥0%→5</div>
+      </div>
+      <div class="fg">
+        <label>Конкурентная позиция</label>
+        <select class="fc" name="competitive_position">
+          {% for i,l in [(1,'1 — Лидер'),(2,'2 — Сильный'),(3,'3 — Средний'),(4,'4 — Нишевый'),(5,'5 — Аутсайдер')] %}
+          <option value="{{ i }}" {% if form_data.get('competitive_position','')|string==i|string %}selected{% endif %}>{{ l }}</option>
+          {% endfor %}
+        </select>
+        <div class="fhint">score = 25 − (pos−1)×6</div>
+      </div>
+      <div class="fg">
+        <label>TAM — объём рынка (млрд ₽)</label>
+        <input class="fc" type="number" step="1" name="tam_billion" placeholder="200" value="{{ form_data.get('tam_billion','') }}">
+        <div class="fhint">≥500→25 · ≥100→18 · ≥50→12 · ≥10→6</div>
+      </div>
+    </div>
+
+    <div class="fsec">🎯 Стратегические критерии <small>вес 25%</small></div>
+    {% for key,lbl,pts in [
+      ('digital_core','Цифровое ядро / Tech-first архитектура','+20'),
+      ('data_assets','Ценные данные / датасеты / ML-модели','+20'),
+      ('ecosystem_fit','Встраиваемость в экосистему Сбера','+20'),
+      ('regulatory_clean','Чистота перед регулятором (ЦБ, ФАС)','+15'),
+      ('management_quality','Сильная независимая команда менеджмента','+15'),
+      ('brand_value','Сильный бренд / лояльная аудитория','+10')] %}
+    <label class="cl">
+      <input type="checkbox" name="{{ key }}" {% if form_data.get(key)=='on' %}checked{% endif %}>
+      <span><b>{{ lbl }}</b></span><span class="cl-pts">{{ pts }}</span>
+    </label>
+    {% endfor %}
+
+    <div class="fsec">🛡 Факторы риска <small>вес 15% · штрафы вычитаются из 100</small></div>
+    {% for key,lbl,pts in [
+      ('regulatory_risk','Регуляторный риск (ЦБ/ФАС/прокуратура)','−20'),
+      ('key_person_risk','Ключевой человек — бизнес на одном основателе','−15'),
+      ('litigation_risk','Крупные судебные споры / иски','−15'),
+      ('tech_obsolescence_risk','Технологическое устаревание (legacy)','−15'),
+      ('customer_concentration_risk','Концентрация: топ-3 клиента > 50% выручки','−10'),
+      ('currency_risk','Валютная экспозиция > 30% доходов','−10'),
+      ('esg_risk','ESG-нарушения: экология, трудовые права','−15')] %}
+    <label class="cl cl-risk">
+      <input type="checkbox" name="{{ key }}" {% if form_data.get(key)=='on' %}checked{% endif %}>
+      <span><b>{{ lbl }}</b></span><span class="cl-pts cl-neg">{{ pts }}</span>
+    </label>
+    {% endfor %}
+
+    <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <button type="submit" class="btn btn-gold" style="min-width:200px">Рассчитать и сохранить →</button>
+      <a href="{{ url_for('index') }}" class="btn btn-ghost">Отмена</a>
+      <span style="font-size:11px;color:var(--t4)">Данные сохраняются в базе SQLite навсегда</span>
+    </div>
+  </form>
+</div>
+
+{% endblock %}

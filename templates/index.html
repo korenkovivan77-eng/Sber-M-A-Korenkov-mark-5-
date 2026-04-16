@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% block title %}Обзор компаний · Сбер M&A{% endblock %}
+{% block content %}
+
+<div class="ph a0">
+  <div class="ph-eyebrow">M&A Скоринг</div>
+  <h1>Обзор <i>компаний-кандидатов</i></h1>
+  <p>Автоматизированная оценка по методологии Ендовицкого–Соболевой, адаптированной для экосистемы Сбербанка.</p>
+</div>
+
+<!-- KPI -->
+{% set scores = companies | map(attribute='overall') | list %}
+<div class="g4 a1" style="margin-bottom:24px">
+  <div class="kpi">
+    <div class="kpi-v">{{ companies|length }}</div>
+    <div class="kpi-l">Компаний в базе</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-v">{{ (scores|sum / scores|length)|round(1) if scores else 0 }}</div>
+    <div class="kpi-l">Средний скор</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-v">{{ companies|selectattr('verdict.color','in',['excellent','good'])|list|length }}</div>
+    <div class="kpi-l">Рекомендованы</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-v" style="font-size:20px">
+      {{ (companies|map(attribute='revenue_bln')|sum)|round(1) }}
+      <span style="font-size:13px;color:var(--t3)">млрд ₽</span>
+    </div>
+    <div class="kpi-l">Суммарная выручка</div>
+  </div>
+</div>
+
+<!-- LIST -->
+<div style="display:flex;flex-direction:column;gap:10px">
+{% for c in companies %}
+{% set custom = c.get('is_demo',1)==0 %}
+<div class="card {% if custom %}card-accent{% endif %} a2" style="animation-delay:{{ (loop.index0 * 0.05)|round(2) }}s">
+  <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap">
+
+    <div class="ring {{ c.verdict.color }}">
+      <span class="rv">{{ c.overall }}</span>
+      <span class="rl">/100</span>
+    </div>
+
+    <div style="flex:1;min-width:200px">
+      <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px">
+        <span style="font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:700;color:var(--w)">{{ c.name }}</span>
+        <span class="vt {{ c.verdict.color }}">{{ c.verdict.label }}</span>
+        {% if custom %}<span class="tag-custom">Добавлена</span>{% else %}<span class="tag-demo">Демо</span>{% endif %}
+      </div>
+      <div style="font-size:11.5px;color:var(--t3);margin-bottom:7px;display:flex;gap:12px;flex-wrap:wrap">
+        <span>{{ c.industry }}</span>
+        <span>{{ c.employees }} сотр.</span>
+        <span>осн. {{ c.founded }}</span>
+        <span>{{ c.revenue_bln }} млрд ₽</span>
+      </div>
+      {% if c.description %}
+      <p style="font-size:12px;color:var(--t3);max-width:560px;margin-bottom:10px">{{ c.description }}</p>
+      {% endif %}
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px">
+        {% for key,lbl,val in [
+          ('financial','Финансы',  c.scores.financial),
+          ('market',   'Рынок',    c.scores.market),
+          ('strategic','Стратегия',c.scores.strategic),
+          ('risk',     'Риски',    c.scores.risk)] %}
+        {% set col='excellent' if val>=80 else 'good' if val>=65 else 'moderate' if val>=50 else 'low' if val>=35 else 'poor' %}
+        <div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+            <span style="font-size:10px;color:var(--t3);text-transform:uppercase;letter-spacing:.4px">{{ lbl }}</span>
+            <span style="font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--t2)">{{ val }}</span>
+          </div>
+          <div class="bar"><div class="bf {{ col }}" style="width:{{ val }}%"></div></div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;align-items:flex-end;gap:7px;min-width:120px">
+      <div class="stars">{% for i in range(5) %}{% if i<c.verdict.stars %}★{% else %}<span class="s-off">★</span>{% endif %}{% endfor %}</div>
+      <div style="font-size:10.5px;color:var(--t3);text-align:right">{{ c.verdict.action }}</div>
+      <a href="{{ url_for('detail', cid=c.id) }}" class="btn btn-gold btn-sm">Подробнее →</a>
+      {% if custom %}
+      <form method="POST" action="{{ url_for('delete_company', cid=c.id) }}">
+        <button type="submit" class="btn btn-del btn-sm" onclick="return confirm('Удалить «{{ c.name }}»?')">✕ Удалить</button>
+      </form>
+      {% endif %}
+    </div>
+
+  </div>
+</div>
+{% endfor %}
+</div>
+
+<div style="margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+  <a href="{{ url_for('evaluate') }}" class="btn btn-gold">＋ Оценить компанию</a>
+  {% if companies|selectattr('is_demo','equalto',0)|list|length > 0 %}
+  <form method="POST" action="{{ url_for('clear_custom') }}">
+    <button type="submit" class="btn btn-ghost btn-sm" onclick="return confirm('Удалить все добавленные компании?')">Удалить добавленные</button>
+  </form>
+  {% endif %}
+</div>
+
+{% endblock %}

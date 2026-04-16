@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Сбер M&A · Инвестиционный скоринг{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════
+   ЦВЕТОВАЯ СИСТЕМА: ЧЁРНЫЙ · ТЁМНО-ЗЕЛЁНЫЙ · ЗОЛОТОЙ
+═══════════════════════════════════════════════════════ */
+:root {
+  --k0: #050505;   /* глубокий чёрный */
+  --k1: #0d0d0d;   /* чёрный фон */
+  --k2: #151515;   /* карточки */
+  --k3: #1e1e1e;   /* elevated */
+  --k4: #272727;   /* hover */
+  --k5: #333333;   /* borders light */
+
+  --g0: #071a0e;   /* глубокий зелёный */
+  --g1: #0d3320;   /* тёмно-зелёный */
+  --g2: #14522f;   /* зелёный hero */
+  --g3: #1a6b3d;   /* зелёный mid */
+  --g4: #1f7f48;   /* зелёный accent */
+  --g5: #2a9e58;   /* зелёный яркий */
+  --gb: rgba(20,82,47,.15);
+
+  --au: #c9a84c;   /* золотой */
+  --au2:#dfc06a;   /* золотой светлый */
+  --au3:#f0dfa0;   /* золотой pale */
+  --aub:rgba(201,168,76,.12);
+  --aub2:rgba(201,168,76,.06);
+
+  --w:  #ffffff;
+  --t1: #f0ede6;   /* текст основной */
+  --t2: #b8b3a8;   /* текст secondary */
+  --t3: #6e6860;   /* текст muted */
+  --t4: #3d3830;   /* текст very muted */
+
+  --bdr:  rgba(201,168,76,.14);  /* gold border */
+  --bdr2: rgba(255,255,255,.05); /* subtle border */
+  --bdr3: rgba(255,255,255,.08);
+
+  /* Вердикты */
+  --ex:  #2a9e58; --exb: rgba(42,158,88,.12);
+  --gd:  #4caf70; --gdb: rgba(76,175,112,.12);
+  --md:  #c9a84c; --mdb: rgba(201,168,76,.12);
+  --lw:  #b85c2a; --lwb: rgba(184,92,42,.12);
+  --pr:  #8b2424; --prb: rgba(139,36,36,.12);
+
+  --r: 4px; --rl: 8px;
+  --tr: .18s ease;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  font-size: 13px;
+  line-height: 1.6;
+  background: var(--k1);
+  color: var(--t1);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══ НАВИГАЦИЯ ═══ */
+.nav {
+  background: var(--k0);
+  border-bottom: 1px solid var(--bdr);
+  position: sticky; top: 0; z-index: 200;
+}
+.nav-in {
+  max-width: 1200px; margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; height: 52px;
+}
+.nav-logo {
+  display: flex; align-items: center; gap: 11px;
+  text-decoration: none; color: var(--w);
+  padding-right: 24px;
+  border-right: 1px solid var(--bdr);
+  flex-shrink: 0; margin-right: 8px;
+}
+.nav-emblem {
+  width: 34px; height: 34px; border-radius: var(--r);
+  border: 1px solid var(--au);
+  background: var(--g1);
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 18px; font-weight: 700;
+  color: var(--au2);
+  flex-shrink: 0;
+}
+.nav-brand strong {
+  display: block; font-size: 13px; font-weight: 600;
+  color: var(--w); letter-spacing: .2px;
+}
+.nav-brand span {
+  display: block; font-size: 9.5px; font-weight: 400;
+  color: var(--au); letter-spacing: 1.8px; text-transform: uppercase;
+}
+.nav-links {
+  display: flex; align-items: center; gap: 1px;
+  list-style: none; flex: 1; padding: 0 8px;
+}
+.nav-links a {
+  display: block; padding: 6px 13px; border-radius: var(--r);
+  font-size: 12.5px; font-weight: 450; color: var(--t2);
+  text-decoration: none; transition: var(--tr);
+  letter-spacing: .1px;
+}
+.nav-links a:hover { color: var(--t1); background: var(--k3); }
+.nav-links a.on { color: var(--au2); background: var(--aub); }
+.nav-ping {
+  margin-left: auto;
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; font-weight: 500; color: var(--t3);
+  letter-spacing: .8px; text-transform: uppercase;
+  border-left: 1px solid var(--bdr); padding-left: 20px;
+}
+.ping-dot {
+  width: 5px; height: 5px; border-radius: 50%;
+  background: var(--g5); animation: ping 2.5s infinite;
+}
+@keyframes ping { 0%,100%{opacity:1} 50%{opacity:.25} }
+
+/* ═══ MAIN ═══ */
+main { flex:1; max-width:1200px; margin:0 auto; padding:32px 24px 72px; width:100%; }
+
+/* ═══ PAGE HEADER ═══ */
+.ph { margin-bottom: 28px; }
+.ph-eyebrow {
+  display: flex; align-items: center; gap: 7px;
+  font-size: 9.5px; font-weight: 600; letter-spacing: 2.5px;
+  text-transform: uppercase; color: var(--au);
+  margin-bottom: 8px;
+}
+.ph-eyebrow::before { content:''; width:14px; height:1px; background:var(--au); }
+.ph h1 {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(24px, 3.5vw, 38px);
+  font-weight: 700; color: var(--w);
+  line-height: 1.1; letter-spacing: -.5px;
+}
+.ph h1 i { font-style: italic; color: var(--au2); }
+.ph p { margin-top: 7px; font-size: 12.5px; color: var(--t2); max-width: 520px; }
+
+/* ═══ CARD ═══ */
+.card {
+  background: var(--k2);
+  border: 1px solid var(--bdr2);
+  border-radius: var(--rl);
+  padding: 22px;
+  transition: border-color var(--tr);
+}
+.card:hover { border-color: var(--bdr3); }
+.card-accent { border-color: var(--bdr) !important; }
+
+/* ═══ SCORE RING ═══ */
+.ring {
+  width: 64px; height: 64px; border-radius: 50%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  flex-shrink: 0; border: 2px solid;
+}
+.ring .rv { font-family:'Cormorant Garamond',serif; font-size:20px; font-weight:700; line-height:1; }
+.ring .rl { font-size:8px; opacity:.55; margin-top:1px; letter-spacing:.3px; }
+.ring.excellent { background:var(--exb); color:var(--ex); border-color:var(--ex); }
+.ring.good      { background:var(--gdb); color:var(--gd); border-color:var(--gd); }
+.ring.moderate  { background:var(--mdb); color:var(--md); border-color:var(--md); }
+.ring.low       { background:var(--lwb); color:var(--lw); border-color:var(--lw); }
+.ring.poor      { background:var(--prb); color:var(--pr); border-color:var(--pr); }
+
+/* ═══ VERDICT TAG ═══ */
+.vt {
+  display: inline-flex; align-items: center;
+  padding: 2px 9px; border-radius: 3px;
+  font-size: 10.5px; font-weight: 500; letter-spacing: .2px;
+  border: 1px solid;
+}
+.vt.excellent { background:var(--exb); color:var(--ex); border-color:rgba(42,158,88,.25); }
+.vt.good      { background:var(--gdb); color:var(--gd); border-color:rgba(76,175,112,.25); }
+.vt.moderate  { background:var(--mdb); color:var(--md); border-color:rgba(201,168,76,.25); }
+.vt.low       { background:var(--lwb); color:var(--lw); border-color:rgba(184,92,42,.25); }
+.vt.poor      { background:var(--prb); color:var(--pr); border-color:rgba(139,36,36,.25); }
+
+/* ═══ PROGRESS BAR ═══ */
+.bar { height: 3px; background: var(--k4); border-radius: 2px; overflow: hidden; }
+.bf  { height: 100%; border-radius: 2px; transition: width .7s ease; }
+.bf.excellent { background: linear-gradient(90deg, var(--g4), var(--g5)); }
+.bf.good      { background: linear-gradient(90deg, var(--gd), #70c888); }
+.bf.moderate  { background: linear-gradient(90deg, var(--au), var(--au2)); }
+.bf.low       { background: linear-gradient(90deg, var(--lw), #d07040); }
+.bf.poor      { background: linear-gradient(90deg, var(--pr), var(--lw)); }
+
+/* ═══ STARS ═══ */
+.stars { color: var(--au); font-size: 12px; letter-spacing: 2px; }
+.s-off { color: var(--k5); }
+
+/* ═══ BUTTONS ═══ */
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 16px; border-radius: var(--r);
+  font-family: 'Inter', sans-serif;
+  font-size: 12.5px; font-weight: 500;
+  cursor: pointer; border: 1px solid;
+  text-decoration: none; transition: var(--tr);
+  letter-spacing: .1px; white-space: nowrap;
+}
+.btn-gold  { background:var(--aub);  color:var(--au2); border-color:var(--au); }
+.btn-gold:hover  { background:var(--au); color:var(--k1); }
+.btn-green { background:var(--gb);   color:var(--g5);  border-color:var(--g3); }
+.btn-green:hover { background:var(--g2); color:var(--w);  border-color:var(--g2); }
+.btn-ghost { background:transparent; color:var(--t2);  border-color:var(--k5); }
+.btn-ghost:hover { color:var(--t1); border-color:var(--k4); }
+.btn-del   { background:transparent; color:var(--pr);  border-color:rgba(139,36,36,.3); font-size:11.5px; padding:5px 11px; }
+.btn-del:hover   { background:var(--prb); color:#d64444; border-color:var(--pr); }
+.btn-sm { padding: 5px 12px; font-size: 11.5px; }
+
+/* ═══ DIVIDERS ═══ */
+.div  { height:1px; background:var(--bdr2); margin:18px 0; }
+.divg { height:1px; background:linear-gradient(90deg,var(--au),transparent); margin:18px 0; }
+
+/* ═══ KPI TILE ═══ */
+.kpi { background:var(--k2); border-radius:var(--r); padding:16px 18px; border-left:2px solid var(--au); }
+.kpi-v { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:700; color:var(--au2); line-height:1; }
+.kpi-l { font-size:10.5px; color:var(--t3); margin-top:4px; letter-spacing:.3px; }
+
+/* ═══ GRID ═══ */
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+@media(max-width:840px) { .g3{grid-template-columns:1fr 1fr} .g4{grid-template-columns:1fr 1fr} }
+@media(max-width:560px) { .g2,.g3,.g4{grid-template-columns:1fr} }
+
+/* ═══ FORM ═══ */
+.fg { margin-bottom:14px; }
+.fg label {
+  display:block; margin-bottom:5px;
+  font-size:10.5px; font-weight:500; color:var(--t3);
+  letter-spacing:.6px; text-transform:uppercase;
+}
+.fc {
+  width:100%; padding:8px 11px; border-radius:var(--r);
+  border:1px solid var(--k5); background:var(--k3);
+  font-family:'Inter',sans-serif; font-size:13px; color:var(--t1);
+  transition:var(--tr);
+}
+.fc:focus { outline:none; border-color:var(--au); box-shadow:0 0 0 2px var(--aub); }
+.fc option { background:var(--k2); }
+.fhint { font-size:10px; color:var(--t4); margin-top:3px; font-family:'JetBrains Mono',monospace; }
+.fsec {
+  font-family:'Cormorant Garamond',serif;
+  font-size:17px; font-weight:700; color:var(--au2);
+  margin:26px 0 12px; padding-bottom:8px;
+  border-bottom:1px solid var(--bdr);
+  display:flex; align-items:center; gap:9px;
+}
+.fsec small { font-family:'Inter',sans-serif; font-size:11px; font-weight:400; color:var(--t3); }
+
+/* CHECKBOX ROWS */
+.cl {
+  display:flex; align-items:center; gap:9px; cursor:pointer;
+  padding:8px 11px; border-radius:var(--r);
+  border:1px solid var(--k5); margin-bottom:6px;
+  font-size:12.5px; color:var(--t2); transition:var(--tr);
+}
+.cl:hover { border-color:var(--au); background:var(--aub2); color:var(--t1); }
+.cl input { accent-color:var(--au); width:13px; height:13px; flex-shrink:0; }
+.cl b { color:var(--t1); font-weight:500; }
+.cl-pts { margin-left:auto; padding-left:10px; font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--g5); flex-shrink:0; }
+.cl-risk:hover { border-color:var(--pr); background:var(--prb); }
+.cl-risk input { accent-color:var(--lw); }
+.cl-neg { color: var(--lw) !important; }
+
+/* ═══ TABLE ═══ */
+.tbl { width:100%; border-collapse:collapse; font-size:12.5px; }
+.tbl th {
+  padding:8px 11px; text-align:left;
+  font-size:10px; font-weight:600; color:var(--au);
+  letter-spacing:1px; text-transform:uppercase;
+  border-bottom:1px solid var(--bdr); background:var(--k3);
+}
+.tbl td { padding:8px 11px; border-bottom:1px solid var(--bdr2); color:var(--t2); }
+.tbl tr:last-child td { border-bottom:none; }
+.tbl tr:hover td { background:rgba(255,255,255,.015); }
+
+/* ═══ MONO CODE ═══ */
+.mono { font-family:'JetBrains Mono',monospace; }
+.code-block {
+  background:var(--k0); border:1px solid var(--bdr2);
+  border-radius:var(--r); padding:14px 18px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px; color:var(--t2); line-height:2;
+}
+
+/* ═══ LABELS ═══ */
+.tag-demo   { font-size:9.5px; padding:2px 7px; border-radius:3px; background:var(--gb); color:var(--g4); border:1px solid rgba(42,158,88,.2); font-weight:500; letter-spacing:.3px; }
+.tag-custom { font-size:9.5px; padding:2px 7px; border-radius:3px; background:var(--aub); color:var(--au2); border:1px solid rgba(201,168,76,.25); font-weight:500; letter-spacing:.3px; }
+
+/* ═══ ALERT ═══ */
+.alert-ok {
+  background:rgba(42,158,88,.08); border:1px solid rgba(42,158,88,.3);
+  border-radius:var(--r); padding:10px 14px; margin-bottom:18px;
+  font-size:12.5px; color:var(--g5);
+  display:flex; align-items:center; gap:10px;
+}
+
+/* ═══ HERO BANNER ═══ */
+.hero-banner {
+  background: linear-gradient(135deg, var(--g0) 0%, var(--g1) 60%, var(--g0) 100%);
+  border: 1px solid var(--bdr);
+  border-radius: var(--rl);
+  padding: 28px 32px;
+  position: relative; overflow: hidden;
+}
+.hero-banner::after {
+  content: '';
+  position: absolute; top: -40px; right: -40px;
+  width: 200px; height: 200px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(201,168,76,.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ═══ ANIM ═══ */
+@keyframes up { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:none} }
+.a0{animation:up .3s ease both}
+.a1{animation:up .3s ease .06s both}
+.a2{animation:up .3s ease .12s both}
+.a3{animation:up .3s ease .18s both}
+
+/* ═══ FOOTER ═══ */
+footer {
+  background: var(--k0);
+  border-top: 1px solid var(--bdr);
+  padding: 16px 24px;
+}
+.foot-in {
+  max-width: 1200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px;
+}
+footer p { font-size: 11px; color: var(--t4); line-height: 1.5; }
+footer .gold { color: var(--au); }
+footer .sep  { color: var(--k5); margin: 0 6px; }
+</style>
+{% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-in">
+    <a href="{{ url_for('index') }}" class="nav-logo">
+      <div class="nav-emblem">С</div>
+      <div class="nav-brand">
+        <strong>Сбер M&A</strong>
+        <span>Investment Scoring</span>
+      </div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('index') }}"       class="{% if request.endpoint=='index'       %}on{% endif %}">Обзор компаний</a></li>
+      <li><a href="{{ url_for('evaluate') }}"    class="{% if request.endpoint=='evaluate'    %}on{% endif %}">Оценить компанию</a></li>
+      <li><a href="{{ url_for('methodology') }}" class="{% if request.endpoint=='methodology' %}on{% endif %}">Методология</a></li>
+    </ul>
+    <div class="nav-ping"><span class="ping-dot"></span>Система активна</div>
+  </div>
+</nav>
+
+<main>{% block content %}{% endblock %}</main>
+
+<footer>
+  <div class="foot-in">
+    <p>© {{ now.year }} <span class="gold">ПАО Сбербанк</span><span class="sep">·</span>Департамент M&A и стратегических инвестиций<span class="sep">·</span>Внутренний аналитический инструмент</p>
+    <p>Автор: <span class="gold">студент РТУ МИРЭА Коренков И.В.</span><span class="sep">·</span>Данные носят аналитический характер и не являются публичной офертой</p>
+  </div>
+</footer>
+</body>
+</html>

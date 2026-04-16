@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name }} · Сбер M&A{% endblock %}
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:16px">
+  <a href="{{ url_for('index') }}" class="btn btn-ghost btn-sm">← Список компаний</a>
+  {% if c.get('is_demo',1)==0 %}
+  <form method="POST" action="{{ url_for('delete_company', cid=c.id) }}">
+    <button type="submit" class="btn btn-del btn-sm" onclick="return confirm('Удалить компанию?')">✕ Удалить</button>
+  </form>
+  {% endif %}
+</div>
+
+<!-- HERO -->
+<div class="hero-banner a0" style="margin-bottom:18px">
+  <div style="display:flex;align-items:center;gap:24px;flex-wrap:wrap;position:relative;z-index:1">
+    <div style="text-align:center;flex-shrink:0">
+      <div style="font-family:'Cormorant Garamond',serif;font-size:58px;font-weight:700;color:var(--au2);line-height:1">{{ c.overall }}</div>
+      <div style="font-size:9.5px;color:rgba(255,255,255,.3);letter-spacing:.8px;margin-top:2px">БАЛЛОВ / 100</div>
+    </div>
+    <div style="flex:1;min-width:180px">
+      <div class="stars" style="font-size:15px;margin-bottom:6px">
+        {% for i in range(5) %}{% if i<c.verdict.stars %}★{% else %}<span class="s-off">★</span>{% endif %}{% endfor %}
+      </div>
+      <h1 style="font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3vw,30px);font-weight:700;color:var(--w);margin-bottom:5px">{{ c.name }}</h1>
+      <div style="font-size:11.5px;color:rgba(255,255,255,.4);margin-bottom:10px;display:flex;gap:12px;flex-wrap:wrap">
+        <span>{{ c.industry }}</span><span>{{ c.employees }} сотр.</span><span>осн. {{ c.founded }}</span><span>{{ c.revenue_bln }} млрд ₽</span>
+      </div>
+      <span class="vt {{ c.verdict.color }}">{{ c.verdict.label }}</span>
+      <span style="margin-left:10px;font-size:11.5px;color:rgba(255,255,255,.35)">→ {{ c.verdict.action }}</span>
+    </div>
+  </div>
+</div>
+
+<!-- 4 BLOCKS -->
+<div class="g4 a1" style="margin-bottom:16px">
+  {% for ico,key,lbl,w in [('💹','financial','Финансовый','35%'),('📊','market','Рыночный','25%'),('🎯','strategic','Стратегия','25%'),('🛡','risk','Риски','15%')] %}
+  {% set val=c.scores[key] %}
+  {% set col='excellent' if val>=80 else 'good' if val>=65 else 'moderate' if val>=50 else 'low' if val>=35 else 'poor' %}
+  <div class="card" style="text-align:center;padding:18px">
+    <div style="font-size:20px;margin-bottom:8px">{{ ico }}</div>
+    <div class="ring {{ col }}" style="margin:0 auto 9px"><span class="rv">{{ val }}</span><span class="rl">/100</span></div>
+    <div style="font-size:12px;font-weight:500;color:var(--t1)">{{ lbl }}</div>
+    <div style="font-size:10px;color:var(--t3);margin-bottom:6px">вес {{ w }}</div>
+    <div class="bar"><div class="bf {{ col }}" style="width:{{ val }}%"></div></div>
+    <div class="mono" style="font-size:10px;color:var(--t4);margin-top:5px">
+      вклад {{ (val*0.35)|round(1) if key=='financial' else (val*0.25)|round(1) if key in ['market','strategic'] else (val*0.15)|round(1) }}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- DETAIL TABLES -->
+<div class="g2 a2" style="margin-bottom:16px">
+  <!-- FINANCIAL -->
+  <div class="card">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--au2);margin-bottom:12px">💹 Финансовые показатели</div>
+    <table class="tbl">
+      {% set fn=c.financial %}
+      {% for lbl,val,ok in [
+        ('Рост выручки YoY',    fn.revenue_growth|string+' %',     fn.revenue_growth>=15),
+        ('EBITDA-маржа',        fn.ebitda_margin|string+' %',      fn.ebitda_margin>=20),
+        ('Долг / EBITDA',       fn.debt_ebitda|string+'x',         fn.debt_ebitda<=2),
+        ('ROE',                 fn.roe|string+' %',                fn.roe>=15),
+        ('Положительный FCF',  'Да' if fn.fcf_positive else 'Нет',fn.fcf_positive)] %}
+      <tr><td style="color:var(--t3)">{{ lbl }}</td>
+          <td class="mono" style="color:{% if ok %}var(--g5){% else %}var(--lw){% endif %}">{{ val }}</td></tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:10px;background:var(--k3);border-radius:var(--r);padding:8px 11px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--t3);border-left:2px solid var(--au)">
+      {{ c.scores.financial }} × 0.35 = <span style="color:var(--au2)">{{ (c.scores.financial*0.35)|round(1) }} балла</span>
+    </div>
+  </div>
+  <!-- MARKET -->
+  <div class="card">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--au2);margin-bottom:12px">📊 Рыночная позиция</div>
+    <table class="tbl">
+      {% set mk=c.market %}
+      {% for lbl,val,ok in [
+        ('Доля рынка',          mk.market_share|string+' %',       mk.market_share>=5),
+        ('Рост рынка',          mk.market_growth|string+' %',      mk.market_growth>=10),
+        ('Конкурентная позиция',mk.competitive_position|string+' / 5',mk.competitive_position<=2),
+        ('TAM',                 mk.tam_billion|string+' млрд ₽',   mk.tam_billion>=100)] %}
+      <tr><td style="color:var(--t3)">{{ lbl }}</td>
+          <td class="mono" style="color:{% if ok %}var(--g5){% else %}var(--lw){% endif %}">{{ val }}</td></tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:10px;background:var(--k3);border-radius:var(--r);padding:8px 11px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--t3);border-left:2px solid var(--au)">
+      {{ c.scores.market }} × 0.25 = <span style="color:var(--au2)">{{ (c.scores.market*0.25)|round(1) }} балла</span>
+    </div>
+  </div>
+  <!-- STRATEGIC -->
+  <div class="card">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--au2);margin-bottom:12px">🎯 Стратегические критерии</div>
+    <table class="tbl">
+      {% for key,lbl,pts in [
+        ('digital_core','Цифровое ядро / Tech-first',20),
+        ('data_assets','Ценные данные / ML-активы',20),
+        ('ecosystem_fit','Встраиваемость в экосистему',20),
+        ('regulatory_clean','Чистота перед ЦБ / ФАС',15),
+        ('management_quality','Качество менеджмента',15),
+        ('brand_value','Ценность бренда',10)] %}
+      {% set ok=c.strategic[key] %}
+      <tr><td style="color:var(--t3)">{{ lbl }}</td>
+          <td class="mono" style="color:{% if ok %}var(--g5){% else %}var(--t4){% endif %}">{% if ok %}✓ +{{ pts }}{% else %}— 0{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:10px;background:var(--k3);border-radius:var(--r);padding:8px 11px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--t3);border-left:2px solid var(--au)">
+      {{ c.scores.strategic }} × 0.25 = <span style="color:var(--au2)">{{ (c.scores.strategic*0.25)|round(1) }} балла</span>
+    </div>
+  </div>
+  <!-- RISK -->
+  <div class="card">
+    <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--au2);margin-bottom:12px">🛡 Карта рисков</div>
+    <table class="tbl">
+      {% for key,lbl,pts in [
+        ('regulatory_risk','Регуляторный риск',20),
+        ('key_person_risk','Зависимость от ключ. лица',15),
+        ('litigation_risk','Судебные споры',15),
+        ('tech_obsolescence_risk','Техн. устаревание',15),
+        ('customer_concentration_risk','Концентрация клиентов',10),
+        ('currency_risk','Валютный риск',10),
+        ('esg_risk','ESG-риски',15)] %}
+      {% set p=c.risk[key] %}
+      <tr><td style="color:var(--t3)">{{ lbl }}</td>
+          <td class="mono" style="color:{% if p %}var(--lw){% else %}var(--g5){% endif %}">{% if p %}⚠ −{{ pts }}{% else %}✓ 0{% endif %}</td></tr>
+      {% endfor %}
+    </table>
+    <div style="margin-top:10px;background:var(--k3);border-radius:var(--r);padding:8px 11px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--t3);border-left:2px solid var(--au)">
+      {{ c.scores.risk }} × 0.15 = <span style="color:var(--au2)">{{ (c.scores.risk*0.15)|round(1) }} балла</span>
+    </div>
+  </div>
+</div>
+
+<!-- FORMULA -->
+<div class="card card-accent a3" style="background:var(--g0)">
+  <div style="font-family:'Cormorant Garamond',serif;font-size:16px;font-weight:700;color:var(--au2);margin-bottom:10px">Итоговый расчёт — формула Ендовицкого–Соболевой</div>
+  <div class="code-block">
+    <span style="color:var(--t4)">Score</span> = 0.35·F + 0.25·M + 0.25·S + 0.15·R<br>
+    <span style="color:var(--t4)">Score</span> = 0.35·<span style="color:var(--au)">{{ c.scores.financial }}</span> + 0.25·<span style="color:var(--au)">{{ c.scores.market }}</span> + 0.25·<span style="color:var(--au)">{{ c.scores.strategic }}</span> + 0.15·<span style="color:var(--au)">{{ c.scores.risk }}</span><br>
+    <span style="color:var(--t4)">Score</span> = <span style="color:var(--t2)">{{ (c.scores.financial*0.35)|round(2) }}</span> + <span style="color:var(--t2)">{{ (c.scores.market*0.25)|round(2) }}</span> + <span style="color:var(--t2)">{{ (c.scores.strategic*0.25)|round(2) }}</span> + <span style="color:var(--t2)">{{ (c.scores.risk*0.15)|round(2) }}</span><br>
+    <span style="color:var(--t4)">Score</span> = <span style="color:var(--au2);font-size:17px;font-weight:500">{{ c.overall }}</span>
+    <span class="vt {{ c.verdict.color }}" style="margin-left:12px;font-family:'Inter',sans-serif">{{ c.verdict.label }}</span>
+  </div>
+</div>
+
+{% endblock %}
